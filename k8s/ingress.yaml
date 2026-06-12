@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: infra-playground-ing
+  namespace: agent
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/enable-rewrite-log: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: ingress-nginx
+  tls:
+    - hosts:
+        - infra-agent.example.com
+      secretName: infra-agent-tls
+  rules:
+    - host: infra-agent.example.com
+      http:
+        paths:
+          - path: /agents/infra-agent(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: infra-playground
+                port:
+                  number: 80

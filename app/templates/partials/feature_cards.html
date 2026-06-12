@@ -1,0 +1,469 @@
+<!-- ═══════════════════════════════════════════════════════════════════════
+     FEATURE CARDS — S3 Governance, IaC Generator, Playground
+══════════════════════════════════════════════════════════════════════════ -->
+
+<!-- Wrapper to hold local state for the toggle -->
+<div x-data="{ showSpecialized: false }">
+<!-- Section header with collapse toggle / focus-mode exit -->
+<div class="flex items-center justify-between mb-3">
+  <div class="flex items-center gap-3">
+    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Features</span>
+    <!-- NEW TOGGLE: Show Specialized Workflows -->
+    <label x-show="!focusMode && cardsVisible" class="flex items-center gap-1.5 cursor-pointer text-xs text-slate-500 hover:text-slate-300 transition-colors ml-2">
+      <div class="relative">
+        <input type="checkbox" x-model="showSpecialized" class="sr-only">
+        <div class="w-7 h-4 bg-surface-600 rounded-full transition-colors" :class="showSpecialized ? 'bg-brand-500' : ''"></div>
+        <div class="absolute left-0.5 top-0.5 w-3 h-3 bg-white rounded-full transition-transform" :class="showSpecialized ? 'translate-x-3' : ''"></div>
+      </div>
+      <span>Show Specialized Workflows</span>
+    </label>
+    <button x-show="focusMode" @click="exitFocus()"
+            class="flex items-center gap-1 text-xs px-2 py-1 rounded bg-surface-700 hover:bg-surface-600 border border-surface-600 text-slate-300 transition-colors">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Show all features
+    </button>
+  </div>
+  <button x-show="!focusMode" @click="cardsVisible = !cardsVisible"
+          class="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors px-2 py-1 rounded hover:bg-surface-700">
+    <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="cardsVisible ? '' : '-rotate-90'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+    </svg>
+    <span x-text="cardsVisible ? 'Collapse' : 'Expand'"></span>
+  </button>
+</div>
+
+<div x-show="cardsVisible"
+     x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+     x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+     class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8"
+     :class="focusMode ? 'lg:grid-cols-1 sm:grid-cols-1' : ''">
+
+  <!-- ── Card: Playground ─────────────────────────────────────────────── -->
+  <div class="feature-card glass-card rounded-xl p-5 border border-surface-600 cursor-pointer transition-all duration-300"
+       :class="{ 
+         'ring-2 ring-brand-500 border-brand-500': activeFeature === 'playground',
+         'lg:col-span-2': !showSpecialized && !focusMode 
+       }"
+       x-show="!focusMode || activeFeature === 'playground'"
+       x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+       @click="selectFeature('playground')">
+    <div class="flex items-start justify-between gap-2 mb-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="icon-bg rounded-lg p-2.5 text-xl flex-shrink-0">🎮</div>
+        <div class="min-w-0">
+          <h3 class="font-semibold text-white flex flex-wrap items-center gap-1.5" :class="focusMode ? 'text-xl' : 'text-sm'">
+            Playground
+            <span title="Winner" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold tracking-wide bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.5)] border border-indigo-400/50 whitespace-nowrap">
+              🏆
+            </span>
+          </h3>
+          <p class="text-slate-500 truncate" :class="focusMode ? 'text-sm mt-0.5' : 'text-xs'">Free-form infrastructure tasks</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="relative" x-data>
+          <button @click="toggleTemplates('playground', $event)"
+                  class="rounded bg-surface-700/70 hover:bg-surface-600 text-slate-400 hover:text-slate-200 border border-surface-600 transition-colors flex items-center gap-1"
+                  :class="focusMode ? 'text-sm px-3 py-1.5' : 'text-xs px-2 py-1'">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Examples
+          </button>
+          <button @click="openTemplateModal('playground', $event)" title="Browse all examples"
+                  class="text-xs px-1.5 py-1 rounded bg-surface-700/70 hover:bg-surface-600 text-slate-500 hover:text-slate-300 border border-surface-600 transition-colors ml-0.5">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+          <!-- Dropdown -->
+          <div x-show="showTemplates === 'playground'" @click.away="showTemplates = null"
+               x-transition class="absolute right-0 top-8 z-50 w-72 bg-surface-800 border border-surface-600 rounded-xl shadow-2xl py-1.5 overflow-hidden max-h-80 overflow-y-auto">
+            <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-surface-700">Sample prompts</p>
+            <template x-for="tpl in PROMPT_TEMPLATES.playground" :key="tpl.label">
+              <div class="px-3 py-2 hover:bg-surface-700 group/tpl">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium text-slate-200" x-text="tpl.icon + ' ' + tpl.label"></p>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate" x-text="tpl.hint"></p>
+                  </div>
+                  <button @click="usePromptTemplate('playground', tpl, $event)"
+                          class="flex-shrink-0 text-xs px-2 py-0.5 rounded bg-brand-700/60 hover:bg-brand-600 text-brand-300 border border-brand-700/50 transition-colors opacity-0 group-hover/tpl:opacity-100">Use</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div x-show="features.playground.status !== 'idle'" class="status-dot" :class="features.playground.status"></div>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400 mb-4">
+      Full infrastructure orchestration via natural language — use AI agents to manage <b class="text-slate-300">AWS</b>, <b class="text-slate-300">Terraform</b>, <b class="text-slate-300">Kubernetes</b>, and <b class="text-slate-300">GitHub</b>.
+    </p>
+    <div x-show="activeFeature === 'playground'" class="space-y-2">
+      <textarea x-model="features.playground.params.prompt"
+                @input.stop="features.playground.params.prompt = $event.target.value"
+                @click.stop :rows="(!showSpecialized && !focusMode) ? 12 : (focusMode ? 6 : 4)"
+                placeholder="Orchestrate AWS, diagnose Kubernetes pods, or review code in GitHub…"
+                class="input-field w-full resize-none"></textarea>
+      <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer" @click.stop>
+        <input type="checkbox" x-model="generateDiagram"
+               class="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500" />
+        <span>📊 Generate diagram</span>
+      </label>
+      <template x-if="isConnected() && aiProvider === 'copilot' && !hasAwsCreds() && !hasKubeConfig() && !hasGhCli()">
+        <p class="text-xs text-amber-400/80 text-center py-1">⚠ At least one credential required (AWS, Kubeconfig, or GitHub) — add in ☰ Settings</p>
+      </template>
+      <div :class="focusMode ? 'flex items-start gap-3' : 'space-y-2'" @click.stop>
+        <div class="flex items-center gap-2" :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <label class="text-xs text-slate-500 flex-shrink-0">Model:</label>
+          <select x-model="selectedModel" @change="onModelChange()" @click.stop
+                  :disabled="modelsLoading || availableModels.length === 0"
+                  class="flex-1 text-xs bg-surface-800 border border-surface-600 rounded px-2 py-1 text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50">
+            <template x-for="m in availableModels" :key="m.id">
+              <option :value="m.id" x-text="m.name + (m.supportsReasoning ? ' 🧠' : '')"></option>
+            </template>
+          </select>
+        </div>
+        <!-- Thinking effort — only shown for reasoning models -->
+        <div x-show="currentModelSupportsReasoning()" x-transition :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs text-slate-500 flex-shrink-0">Effort:</label>
+            <div class="flex gap-1 bg-surface-800 border border-surface-600 rounded px-1 py-0.5 flex-1">
+              <template x-for="effort in reasoningEffortOptions()" :key="effort.value">
+                <button @click.stop="selectedReasoningEffort = effort.value"
+                        :class="selectedReasoningEffort === effort.value ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'"
+                        class="flex-1 px-1.5 py-1 text-xs font-medium rounded transition-colors"
+                        :title="effort.label" x-text="effort.label"></button>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button @click.stop="runFeature('playground')"
+              :disabled="!isConnected() || (aiProvider === 'copilot' && !hasAwsCreds() && !hasKubeConfig() && !hasGhCli()) || features.playground.status === 'loading'"
+              class="run-btn w-full">
+        <span x-show="features.playground.status !== 'loading'" class="flex items-center justify-center gap-2"><span>▶</span> Run</span>
+        <span x-show="features.playground.status === 'loading'" class="flex items-center justify-center gap-2"><span class="spinner"></span> Working…</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Card: AWS Governance ─────────────────────────────────────────── -->
+  <div class="feature-card glass-card rounded-xl p-5 border border-surface-600 cursor-pointer"
+       :class="{ 'ring-2 ring-brand-500 border-brand-500': activeFeature === 'aws_governance' }"
+       x-show="focusMode ? activeFeature === 'aws_governance' : showSpecialized"
+       x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+       @click="selectFeature('aws_governance')">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="icon-bg rounded-lg p-2.5 text-xl">🛡️</div>
+        <div>
+          <h3 class="font-semibold text-white" :class="focusMode ? 'text-xl' : 'text-sm'">AWS Governance</h3>
+          <p class="text-slate-500" :class="focusMode ? 'text-sm mt-0.5' : 'text-xs'">Multi-service compliance audit</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative" x-data>
+          <button @click="toggleTemplates('aws_governance', $event)"
+                  class="rounded bg-surface-700/70 hover:bg-surface-600 text-slate-400 hover:text-slate-200 border border-surface-600 transition-colors flex items-center gap-1"
+                  :class="focusMode ? 'text-sm px-3 py-1.5' : 'text-xs px-2 py-1'">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Examples
+          </button>
+          <button @click="openTemplateModal('aws_governance', $event)" title="Browse all examples"
+                  class="text-xs px-1.5 py-1 rounded bg-surface-700/70 hover:bg-surface-600 text-slate-500 hover:text-slate-300 border border-surface-600 transition-colors ml-0.5">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+          <!-- Dropdown -->
+          <div x-show="showTemplates === 'aws_governance'" @click.away="showTemplates = null"
+               x-transition class="absolute right-0 top-8 z-50 w-80 bg-surface-800 border border-surface-600 rounded-xl shadow-2xl py-1.5 overflow-hidden">
+            <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-surface-700">Sample prompts</p>
+            <template x-for="tpl in PROMPT_TEMPLATES.aws_governance" :key="tpl.label">
+              <div class="px-3 py-2 hover:bg-surface-700 group/tpl">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium text-slate-200" x-text="tpl.icon + ' ' + tpl.label"></p>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate" x-text="tpl.hint"></p>
+                  </div>
+                  <button @click="usePromptTemplate('aws_governance', tpl, $event)"
+                          class="flex-shrink-0 text-xs px-2 py-0.5 rounded bg-brand-700/60 hover:bg-brand-600 text-brand-300 border border-brand-700/50 transition-colors opacity-0 group-hover/tpl:opacity-100">Use</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div x-show="features.aws_governance.status !== 'idle'" class="status-dot" :class="features.aws_governance.status"></div>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400 mb-4">
+      Use natural language to command an AI agent to audit <b class="text-slate-300">S3</b>, <b class="text-slate-300">SQS</b>, <b class="text-slate-300">SNS</b>, <b class="text-slate-300">DynamoDB</b>, <b class="text-slate-300">EC2</b>, <b class="text-slate-300">Load Balancers</b>, and <b class="text-slate-300">IAM</b> for compliance and security best practices.
+    </p>
+    <div x-show="activeFeature === 'aws_governance'" class="space-y-2">
+      <div class="flex items-center gap-2" @click.stop>
+        <label class="text-xs text-slate-500 flex-shrink-0">Service:</label>
+        <select x-model="features.aws_governance.params.service"
+                class="flex-1 text-xs bg-surface-800 border border-surface-600 rounded px-2 py-1 text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-500">
+          <option value="s3">🪣 S3</option>
+          <option value="sqs">📨 SQS</option>
+          <option value="sns">📢 SNS</option>
+          <option value="dynamodb">🗄️ DynamoDB</option>
+          <option value="ec2">🖥️ EC2</option>
+          <option value="elb">⚖️ Load Balancers</option>
+          <option value="iam">🔑 IAM</option>
+        </select>
+      </div>
+      <input type="text" x-model="features.aws_governance.params.query" @click.stop
+             placeholder='e.g. "Audit all queues" or leave blank for full governance report'
+             class="input-field w-full" />
+      <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer" @click.stop>
+        <input type="checkbox" x-model="generateDiagram"
+               class="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500" />
+        <span>📊 Generate diagram</span>
+      </label>
+      <template x-if="!isConnected()">
+        <p class="text-xs text-amber-400/80 text-center py-1">⚠ Connect an AI provider in ☰ Settings first</p>
+      </template>
+      <template x-if="isConnected() && !hasAwsCreds()">
+        <p class="text-xs text-amber-400/80 text-center py-1">⚠ AWS credentials required — add them in ☰ Settings</p>
+      </template>
+      <div :class="focusMode ? 'flex items-start gap-3' : 'space-y-2'" @click.stop>
+        <div class="flex items-center gap-2" :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <label class="text-xs text-slate-500 flex-shrink-0">Model:</label>
+          <select x-model="selectedModel" @change="onModelChange()" @click.stop
+                  :disabled="modelsLoading || availableModels.length === 0"
+                  class="flex-1 text-xs bg-surface-800 border border-surface-600 rounded px-2 py-1 text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50">
+            <template x-for="m in availableModels" :key="m.id">
+              <option :value="m.id" x-text="m.name + (m.supportsReasoning ? ' 🧠' : '')"></option>
+            </template>
+          </select>
+        </div>
+        <!-- Thinking effort — only shown for reasoning models -->
+        <div x-show="currentModelSupportsReasoning()" x-transition :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs text-slate-500 flex-shrink-0">Effort:</label>
+            <div class="flex gap-1 bg-surface-800 border border-surface-600 rounded px-1 py-0.5 flex-1">
+              <template x-for="effort in reasoningEffortOptions()" :key="effort.value">
+                <button @click.stop="selectedReasoningEffort = effort.value"
+                        :class="selectedReasoningEffort === effort.value ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'"
+                        class="flex-1 px-1.5 py-1 text-xs font-medium rounded transition-colors"
+                        :title="effort.label" x-text="effort.label"></button>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button @click.stop="runFeature('aws_governance')"
+              :disabled="!isConnected() || !hasAwsCreds() || features.aws_governance.status === 'loading'"
+              class="run-btn w-full">
+        <span x-show="features.aws_governance.status !== 'loading'" class="flex items-center justify-center gap-2"><span>▶</span> Run Audit</span>
+        <span x-show="features.aws_governance.status === 'loading'" class="flex items-center justify-center gap-2"><span class="spinner"></span> Working…</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Card: IaC Generator ──────────────────────────────────────────── -->
+  <div class="feature-card glass-card rounded-xl p-5 border border-surface-600 cursor-pointer"
+       :class="{ 'ring-2 ring-brand-500 border-brand-500': activeFeature === 'iac_generator' }"
+       x-show="focusMode ? activeFeature === 'iac_generator' : showSpecialized"
+       x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+       @click="selectFeature('iac_generator')">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="icon-bg rounded-lg p-2.5 text-xl">🏗️</div>
+        <div>
+          <h3 class="font-semibold text-white" :class="focusMode ? 'text-xl' : 'text-sm'">Infra as Code Generator</h3>
+          <p class="text-slate-500" :class="focusMode ? 'text-sm mt-0.5' : 'text-xs'">AWS → Terraform reverse-engineer</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative" x-data>
+          <button @click="toggleTemplates('iac_generator', $event)"
+                  class="rounded bg-surface-700/70 hover:bg-surface-600 text-slate-400 hover:text-slate-200 border border-surface-600 transition-colors flex items-center gap-1"
+                  :class="focusMode ? 'text-sm px-3 py-1.5' : 'text-xs px-2 py-1'">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Examples
+          </button>
+          <button @click="openTemplateModal('iac_generator', $event)" title="Browse all examples"
+                  class="text-xs px-1.5 py-1 rounded bg-surface-700/70 hover:bg-surface-600 text-slate-500 hover:text-slate-300 border border-surface-600 transition-colors ml-0.5">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+          <!-- Dropdown -->
+          <div x-show="showTemplates === 'iac_generator'" @click.away="showTemplates = null"
+               x-transition class="absolute right-0 top-8 z-50 w-72 bg-surface-800 border border-surface-600 rounded-xl shadow-2xl py-1.5 overflow-hidden">
+            <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-surface-700">Sample prompts</p>
+            <template x-for="tpl in PROMPT_TEMPLATES.iac_generator" :key="tpl.label">
+              <div class="px-3 py-2 hover:bg-surface-700 group/tpl">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium text-slate-200" x-text="tpl.icon + ' ' + tpl.label"></p>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate" x-text="tpl.hint"></p>
+                  </div>
+                  <button @click="usePromptTemplate('iac_generator', tpl, $event)"
+                          class="flex-shrink-0 text-xs px-2 py-0.5 rounded bg-brand-700/60 hover:bg-brand-600 text-brand-300 border border-brand-700/50 transition-colors opacity-0 group-hover/tpl:opacity-100">Use</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div x-show="features.iac_generator.status !== 'idle'" class="status-dot" :class="features.iac_generator.status"></div>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400 mb-4">
+      Command an AI agent to discover existing AWS resources and generate production-quality <b class="text-slate-300">Terraform HCL</b> code with import commands via plain English.
+    </p>
+    <div x-show="activeFeature === 'iac_generator'" class="space-y-2">
+      <input type="text" x-model="features.iac_generator.params.query" @click.stop
+             placeholder='e.g. "Generate Terraform for all S3 buckets"'
+             class="input-field w-full" />
+      <input type="text" x-model="features.iac_generator.params.target_resource" @click.stop
+             placeholder='Target resource (optional): e.g. "my-prod-bucket", "vpc-12345"'
+             class="input-field w-full" />
+      <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer" @click.stop>
+        <input type="checkbox" x-model="generateDiagram"
+               class="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500" />
+        <span>📊 Generate diagram</span>
+      </label>
+      <template x-if="isConnected() && !hasAwsCreds()">
+        <p class="text-xs text-amber-400/80 text-center py-1">⚠ AWS credentials required — add them in ☰ Settings</p>
+      </template>
+      <div :class="focusMode ? 'flex items-start gap-3' : 'space-y-2'" @click.stop>
+        <div class="flex items-center gap-2" :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <label class="text-xs text-slate-500 flex-shrink-0">Model:</label>
+          <select x-model="selectedModel" @change="onModelChange()" @click.stop
+                  :disabled="modelsLoading || availableModels.length === 0"
+                  class="flex-1 text-xs bg-surface-800 border border-surface-600 rounded px-2 py-1 text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50">
+            <template x-for="m in availableModels" :key="m.id">
+              <option :value="m.id" x-text="m.name + (m.supportsReasoning ? ' 🧠' : '')"></option>
+            </template>
+          </select>
+        </div>
+        <!-- Thinking effort — only shown for reasoning models -->
+        <div x-show="currentModelSupportsReasoning()" x-transition :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs text-slate-500 flex-shrink-0">Effort:</label>
+            <div class="flex gap-1 bg-surface-800 border border-surface-600 rounded px-1 py-0.5 flex-1">
+              <template x-for="effort in reasoningEffortOptions()" :key="effort.value">
+                <button @click.stop="selectedReasoningEffort = effort.value"
+                        :class="selectedReasoningEffort === effort.value ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'"
+                        class="flex-1 px-1.5 py-1 text-xs font-medium rounded transition-colors"
+                        :title="effort.label" x-text="effort.label"></button>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button @click.stop="runFeature('iac_generator')"
+              :disabled="!isConnected() || !hasAwsCreds() || features.iac_generator.status === 'loading'"
+              class="run-btn w-full">
+        <span x-show="features.iac_generator.status !== 'loading'" class="flex items-center justify-center gap-2"><span>▶</span> Generate IaC</span>
+        <span x-show="features.iac_generator.status === 'loading'" class="flex items-center justify-center gap-2"><span class="spinner"></span> Working…</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Card: Kubernetes Ops ───────────────────────────────────────────── -->
+  <div class="feature-card glass-card rounded-xl p-5 border border-surface-600 cursor-pointer"
+       :class="{ 'ring-2 ring-brand-500 border-brand-500': activeFeature === 'k8s_ops' }"
+       x-show="focusMode ? activeFeature === 'k8s_ops' : showSpecialized"
+       x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+       @click="selectFeature('k8s_ops')">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="icon-bg rounded-lg p-2.5 text-xl">☸️</div>
+        <div>
+          <h3 class="font-semibold text-white" :class="focusMode ? 'text-xl' : 'text-sm'">Kubernetes Ops</h3>
+          <p class="text-slate-500" :class="focusMode ? 'text-sm mt-0.5' : 'text-xs'">Cluster management &amp; troubleshooting</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative" x-data>
+          <button @click="toggleTemplates('k8s_ops', $event)"
+                  class="rounded bg-surface-700/70 hover:bg-surface-600 text-slate-400 hover:text-slate-200 border border-surface-600 transition-colors flex items-center gap-1"
+                  :class="focusMode ? 'text-sm px-3 py-1.5' : 'text-xs px-2 py-1'">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Examples
+          </button>
+          <button @click="openTemplateModal('k8s_ops', $event)" title="Browse all examples"
+                  class="text-xs px-1.5 py-1 rounded bg-surface-700/70 hover:bg-surface-600 text-slate-500 hover:text-slate-300 border border-surface-600 transition-colors ml-0.5">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+          <!-- Dropdown -->
+          <div x-show="showTemplates === 'k8s_ops'" @click.away="showTemplates = null"
+               x-transition class="absolute right-0 top-8 z-50 w-80 bg-surface-800 border border-surface-600 rounded-xl shadow-2xl py-1.5 overflow-hidden max-h-80 overflow-y-auto">
+            <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-surface-700">Sample prompts</p>
+            <template x-for="tpl in PROMPT_TEMPLATES.k8s_ops" :key="tpl.label">
+              <div class="px-3 py-2 hover:bg-surface-700 group/tpl">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium text-slate-200" x-text="tpl.icon + ' ' + tpl.label"></p>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate" x-text="tpl.hint"></p>
+                  </div>
+                  <button @click="usePromptTemplate('k8s_ops', tpl, $event)"
+                          class="flex-shrink-0 text-xs px-2 py-0.5 rounded bg-brand-700/60 hover:bg-brand-600 text-brand-300 border border-brand-700/50 transition-colors opacity-0 group-hover/tpl:opacity-100">Use</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div x-show="features.k8s_ops.status !== 'idle'" class="status-dot" :class="features.k8s_ops.status"></div>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400 mb-4">
+      Command an AI agent in plain English to diagnose <b class="text-slate-300">pod failures</b>, check <b class="text-slate-300">cluster health</b>, and orchestrate <b class="text-slate-300">deployments</b>.
+    </p>
+    <div x-show="activeFeature === 'k8s_ops'" class="space-y-2">
+      <div class="flex items-center gap-2" @click.stop>
+        <label class="text-xs text-slate-500 flex-shrink-0">Namespace:</label>
+        <input type="text" x-model="features.k8s_ops.params.namespace"
+               placeholder="(all namespaces)" @click.stop
+               class="flex-1 text-xs bg-surface-800 border border-surface-600 rounded px-2 py-1 text-slate-300 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-brand-500" />
+      </div>
+      <input type="text" x-model="features.k8s_ops.params.query" @click.stop
+             placeholder='e.g. "Find all crashlooping pods" or leave blank for cluster health overview'
+             class="input-field w-full" />
+      <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer" @click.stop>
+        <input type="checkbox" x-model="generateDiagram"
+               class="rounded border-surface-600 bg-surface-800 text-brand-500 focus:ring-brand-500" />
+        <span>📊 Generate diagram</span>
+      </label>
+      <template x-if="!isConnected()">
+        <p class="text-xs text-amber-400/80 text-center py-1">⚠ Connect an AI provider in ☰ Settings first</p>
+      </template>
+      <template x-if="isConnected() && !hasKubeConfig()">
+        <p class="text-xs text-amber-400/80 text-center py-1">⚠ Kubeconfig required — paste it in ☰ Settings</p>
+      </template>
+      <div :class="focusMode ? 'flex items-start gap-3' : 'space-y-2'" @click.stop>
+        <div class="flex items-center gap-2" :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <label class="text-xs text-slate-500 flex-shrink-0">Model:</label>
+          <select x-model="selectedModel" @change="onModelChange()" @click.stop
+                  :disabled="modelsLoading || availableModels.length === 0"
+                  class="flex-1 text-xs bg-surface-800 border border-surface-600 rounded px-2 py-1 text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50">
+            <template x-for="m in availableModels" :key="m.id">
+              <option :value="m.id" x-text="m.name + (m.supportsReasoning ? ' 🧠' : '')"></option>
+            </template>
+          </select>
+        </div>
+        <!-- Thinking effort — only shown for reasoning models -->
+        <div x-show="currentModelSupportsReasoning()" x-transition :class="focusMode ? 'flex-1' : ''" @click.stop>
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs text-slate-500 flex-shrink-0">Effort:</label>
+            <div class="flex gap-1 bg-surface-800 border border-surface-600 rounded px-1 py-0.5 flex-1">
+              <template x-for="effort in reasoningEffortOptions()" :key="effort.value">
+                <button @click.stop="selectedReasoningEffort = effort.value"
+                        :class="selectedReasoningEffort === effort.value ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'"
+                        class="flex-1 px-1.5 py-1 text-xs font-medium rounded transition-colors"
+                        :title="effort.label" x-text="effort.label"></button>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button @click.stop="runFeature('k8s_ops')"
+              :disabled="!isConnected() || !hasKubeConfig() || features.k8s_ops.status === 'loading'"
+              class="run-btn w-full">
+        <span x-show="features.k8s_ops.status !== 'loading'" class="flex items-center justify-center gap-2"><span>▶</span> Run</span>
+        <span x-show="features.k8s_ops.status === 'loading'" class="flex items-center justify-center gap-2"><span class="spinner"></span> Working…</span>
+      </button>
+    </div>
+  </div>
+
+
+
+</div>
