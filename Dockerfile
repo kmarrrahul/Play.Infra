@@ -91,6 +91,8 @@ FROM node:20-bookworm-slim AS node-source
 # ── Stage 4: runtime image ───────────────────────────────────────────────────
 FROM python:3.11-slim-bookworm
 
+LABEL org.opencontainers.image.licenses="MIT"
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
@@ -149,6 +151,7 @@ RUN if [ "$ENABLE_COPILOT" = "false" ]; then sed -i '/github-copilot-sdk/d' /tmp
 
 # ── Step 6: Application source ──────────────────────────────────────────────
 COPY app/ /app/app/
+COPY LICENSE /app/LICENSE
 
 EXPOSE 8080
 
